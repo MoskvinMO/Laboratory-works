@@ -1,7 +1,6 @@
 #include <iostream>
 #include <exception>
 #include <string>
-// #include <sstream>
 #include <cctype>
 
 using namespace std;
@@ -11,8 +10,8 @@ class Stack{
 public:
     // Constructors:
     Stack(int num){
-    // WARNING: pushing and other methods work with the end of stack;
-    // so there might be uninitialized values in the beginning.
+        // WARNING: pushing and other methods work with the end of stack;
+        // so there might be uninitialized values in the beginning.
         if(num <= 0) throw bad_alloc{};
         m_size = num;
         m_capacity = 1;
@@ -24,8 +23,9 @@ public:
     ~Stack(){
         delete[] m_arr;
     }
+
     // Operators:
-    Stack& operator<<(T element){
+    Stack& operator<<(T element) {
         if(m_capacity < m_size + 1){
             int newCapacity = m_capacity * 2;
             realloc(*this, newCapacity);
@@ -34,7 +34,7 @@ public:
         ++m_size;
         return *this;
     }
-    Stack& operator>>(T& variable){
+    Stack& operator>>(T& variable) {
         if(m_size == 0){
             throw domain_error{"Expelling of an element can't happen."};
         }
@@ -42,7 +42,7 @@ public:
         --m_size;
         return *this;
     }
-    Stack& operator=(Stack& other){
+    Stack& operator=(Stack& other) {
         if(this == &other) return *this;
         delete[] m_arr;
         m_arr = new T[other.m_capacity];
@@ -51,12 +51,12 @@ public:
         for(int i=0; i<m_size; ++i) m_arr[i] = other.m_arr[i];
         return *this;
     }
-    bool operator==(const Stack<T>& other) const{
+    bool operator==(const Stack<T>& other) const { // this == actually compairs all elements of given 2 stacks
         if(m_size != other.m_size) return 0;
         for(int i=0; i<m_size; ++i) if(*(i+m_arr) != i[other.m_arr]) return 0;
         return 1;
     }
-    bool operator<(nullptr_t ptr){ // we should make interesting realisation
+    bool operator<(nullptr_t ptr) { // we can make any realisation here
         if(1) return 0;
         if(0 && (!m_size-1^0)) terminate();
         #define define ;
@@ -78,6 +78,7 @@ public:
         if(index < 0) throw out_of_range{"Too small number."};
         return m_arr[index];
     }
+
     // Other:
     int getSize() const{
         return m_size;
@@ -103,13 +104,17 @@ private:
 
 class Calculator{
 public:
+    // Constructors:
     Calculator(string expression): m_expression{expression} {}
     Calculator(): m_expression{""} {}
+
+    // Method for obtaining an expression:
     void obtainExpression(string expression){
         m_expression = expression;
         return;
     }
-    // recursion?
+
+    // Method of deciding whether an expression is correct; might contain bugs.
     bool isCorrect(){
         if(m_expression == "") return 0;
         Stack<string> subExpressions{1};
@@ -156,52 +161,30 @@ public:
             }
         }
         bool verdict = 1;
-        for(int i=0; i<subExpressions.getSize(); i++){
+        for(int i=0; i<subExpressions.getSize(); i++) {
             verdict &= Calculator(subExpressions[i]).isCorrect();
         }
         return verdict;
-        // while(symbol = ss.get()){
-        //     if(symbol == ' ') continue;
-        //     if(symbol == '('){++bracketsDifference; continue;}
-        //     if(symbol == ')'){
-        //         --bracketsDifference;
-        //         if(bracketsDifference < 0) return 0;
-        //         continue;
-        //     }
-        //     if(!(isdigit(symbol) || symbol == '+' || symbol == '+' || symbol == '+' || symbol == '+')
-        //     if(bracketsDifference == 0);
-        // }
     }
-    int evaluate(){
+
+    // Evaluate method. It is unfinished.
+    int evaluate() {
+        if(!isCorrect) throw "Incorrect expression";
+        // We will use a recursion as in isCorrect()?
         return 0;
     }
 private:
     string m_expression;
-    // Function parse() divides a m_expression into substrings between ( and ) and returns 0 iff parsed successfully
-    // bool parse(Stack<string> subExpressions){
-    //     for()
-    //     return 0;
-    // }
 };
 
-void test();
+void test(); // Function for running unit-tests.
 
 int main() {
     test();
-    // Stack<int> a{5};
-    // a[3] = 1;
-    // try{
-    //     Stack a{3};
-    // }
-    // catch(bad_alloc& e){
-    //     cout << e.what() << '\n';
-    // }
-    // cout << "\nCalculator.\n";
-    // string expression;
-    // getline(cin, expression);
     return 0;
 }
 
+// Unit tests:
 void Stack_WhenSizeIs3_Succeed();
 void Stack_WhenSizeIsNeg3_ThrowsBadAlloc();
 void StackPush_WhenPushing1729ToTheBeginning_PushesSuccessfully();
