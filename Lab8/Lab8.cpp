@@ -12,7 +12,7 @@ public:
     Stack(int num){
         // WARNING: pushing and other methods work with the end of stack;
         // so there might be uninitialized values in the beginning.
-        if(num <= 0) throw bad_alloc{};
+        if(num < 0) throw bad_alloc{};
         m_size = num;
         m_capacity = 1;
         while(m_capacity < m_size) m_capacity *= 2;
@@ -117,7 +117,7 @@ public:
     // Method of deciding whether an expression is correct; might contain bugs.
     bool isCorrect(){
         if(m_expression == "") return 0;
-        Stack<string> subExpressions{1};
+        Stack<string> subExpressions{0};
         Stack<char> symbols{1};
         int bracketsDifference{}; // difference between amount of ( and amount of )
         // We have a correct expression iff:
@@ -165,6 +165,7 @@ public:
             verdict &= Calculator(subExpressions[i]).isCorrect();
         }
         return verdict;
+        // we forget about -...
     }
 
     // Evaluate method. It is unfinished.
@@ -178,6 +179,7 @@ private:
 };
 
 void test(); // Function for running unit-tests.
+
 
 int main() {
     test();
@@ -196,6 +198,7 @@ void StackEquality_WhenCompairing2TheSame_ReturnsTrue();
 void StackLess_WhenUsingWithLongLong_ReturnsFalse();
 void StackTaker_WhenTakingTheNeg1Element_ThrowOutOfRange();
 void StackTaker_WhenTakingThe0thElementAndItExists_TakesIt();
+void CalculatorIsCorrect_WhenExpressionIsTwoPlusThree_ReturnsTrue();
 
 void test(){
     Stack_WhenSizeIs3_Succeed();
@@ -209,6 +212,7 @@ void test(){
     StackLess_WhenUsingWithLongLong_ReturnsFalse();
     StackTaker_WhenTakingTheNeg1Element_ThrowOutOfRange();
     StackTaker_WhenTakingThe0thElementAndItExists_TakesIt();
+    CalculatorIsCorrect_WhenExpressionIsTwoPlusThree_ReturnsTrue();
     return;
 }
 
@@ -338,4 +342,9 @@ void StackTaker_WhenTakingThe0thElementAndItExists_TakesIt(){
     catch(...){
         cout << "StackTaker_WhenTakingThe0thElementAndItExists_TakesIt: FAIL.\n";
     }
+}
+void CalculatorIsCorrect_WhenExpressionIsTwoPlusThree_ReturnsTrue(){
+    Calculator calc{"2+3"};
+    if(calc.isCorrect()) cout << "CalculatorIsCorrect_WhenExpressionIsTwoPlusThree_ReturnsTrue: PASS.\n";
+    else cout << "CalculatorIsCorrect_WhenExpressionIsTwoPlusThree_ReturnsTrue: FAIL.\n";
 }
