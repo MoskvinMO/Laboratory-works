@@ -169,7 +169,7 @@ public:
 
     // Evaluate method. It is unfinished.
     int evaluate() {
-        if(!isCorrect) throw "Incorrect expression";
+        if(this->isCorrect()) throw "Incorrect expression";
         // We will use a recursion as in isCorrect()?
         return 0;
     }
