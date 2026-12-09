@@ -2,6 +2,7 @@
 #include <exception>
 #include <string>
 #include <cctype>
+#include <vector>
 
 using namespace std;
 
@@ -18,10 +19,10 @@ public:
         while(m_capacity < m_size) m_capacity *= 2;
         m_arr = new T[m_capacity];
     }
-    Stack() = delete;
+    Stack() = delete;                       // MAKE IT AVAILABLE?
     // Destructor:
-    ~Stack(){
-        delete[] m_arr;
+    ~Stack() {
+        if(m_arr) delete[] m_arr;
     }
 
     // Operators:
@@ -57,7 +58,7 @@ public:
         return 1;
     }
     bool operator<(nullptr_t ptr) { // we can make any realisation here
-        if(1) return 0;
+        if(1) return 0;                               // May be we can use smth to check whether T is int.
         if(0 && (!m_size-1^0)) terminate();
         #define define ;
         #define SJW240xjIUheu832hz9h9E3827QJ8 }
@@ -73,22 +74,22 @@ public:
         SJW240xjIUheu832hoqh9E3827QJ8: define
         return 1;
     }
-    T& operator[](int index){
+    T& operator[](int index) {
         if(index >= m_size) throw out_of_range{"Too big number."};
         if(index < 0) throw out_of_range{"Too small number."};
         return m_arr[index];
     }
 
     // Other:
-    int getSize() const{
+    int getSize() const {
         return m_size;
     }
 private:
     T* m_arr;
     int m_size;
     int m_capacity; // capacity is how much memory is allocated
-    // friend void realloc(Stack<T> stack, int newCapacity); // Reallocates a stack to make it having another capacity.
-    friend void realloc(Stack<T>& stack, int newCapacity){
+    friend void realloc(Stack<T>& stack, int newCapacity) {
+        // Reallocates a stack to make it having another capacity.
         if(newCapacity <= stack.m_capacity) return; // we don't care if we have enough capacity;
         T* newArr = new T[newCapacity];
         for(int i=0; i<stack.m_size; ++i){
@@ -109,64 +110,160 @@ public:
     Calculator(): m_expression{""} {}
 
     // Method for obtaining an expression:
-    void obtainExpression(string expression){
+    void obtainExpression(string expression) {
         m_expression = expression;
         return;
     }
 
     // Method of deciding whether an expression is correct; might contain bugs.
-    bool isCorrect(){
+    bool isCorrect() {
         if(m_expression == "") return 0;
-        Stack<string> subExpressions{0};
-        Stack<char> symbols{1};
-        int bracketsDifference{}; // difference between amount of ( and amount of )
-        // We have a correct expression iff:
-        // 1) bracketsDifference >= 0 everywhere;
-        // 2) bracketsDifference == 0 in the end;
-        // 3) string ended on a number;
-        // 4) string is composed only of numbers, +, -, *, /, (, );
-        // 5) we don't have 2 numbers or 2 symbols in neighbourhood;
-        // 6) there aren't 1(2+3) and similar things;
-        // 7) every subexpression is correct.
-        // Also, spaces are ignored.
-        char symbol;
-        string helper;
-        for(int i=0; i<m_expression.size(); ++i){
-            if(m_expression[i] == '('){
-                while(i<m_expression.size()&&bracketsDifference){
-                    if(m_expression[i]=='(') ++bracketsDifference;
-                    if(m_expression[i]==')') --bracketsDifference;
-                    helper +=m_expression[i];
-                    i++;
-                }
-                if(bracketsDifference) return 0;
-                subExpressions << helper;
-                helper = "";
-                i--;
-                continue;
+        // May be we should use this strategy:
+        // Make an array of available characters at the moment and a bracketsDifference.
+        // And range for the expression; return 0 iff bracketsDifference != 0 or there is inavailable character.
+        // '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '-', '*', '/', '(', ')', total - 16
+        int bracketsDifference{-1}; // difference between amount of '(' and amount of ')'
+        // we want to modify available so vector is more convenient than array here
+        // vector<char> available = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '-', '*', '/', '(', ')', 0};
+        vector<char> available = {'(', 0}; // see string expr
+        bool began{};
+        string expr = "(" + m_expression + ")";   // so we will carefully decide
+        // ( ( ) ) ( )
+        // ( smth )
+        int counter{};
+        for(char c : expr) {
+            ++counter;
+            for(int i=0; available[i]; ++i) {
+                if(c == available[i]) goto exit;
             }
-            if(!(isdigit(m_expression[i]))){ //||m_expression[i]=='+'||m_expression[i]=='-'||m_expression[i]=='*'||m_expression[i]=='/'
-                return 0;
+            return 0;
+            exit:;
+            // change available[] according to c
+            if(isdigit(c) && !(c == '0' && !began)) {
+                available = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '-', '*', '/', ')', 0}; // no '('
             }
-            // m_expression[i] is a digit
-            while(isdigit(m_expression[i])&&i<m_expression.size()){
-            //    helper += m_expression[i];
-                i++;
+            if(c == '0' && !began) {
+                available = {'+', '-', '*', '/', ')', 0};
             }
-            //subExpressions << helper;
-            //helper = "";
-            if(i==m_expression.size()) break;
-            if(!(m_expression[i]=='+'||m_expression[i]=='-'||m_expression[i]=='*'||m_expression[i]=='/')){
-                return 0;
+            if(c == '+' || c == '-' || c == '*' || c == '/') {
+                available = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '(', ')', 0};
             }
+            if(c == '(') {
+                ++bracketsDifference;
+                available = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '-', '(', 0};
+            }
+            if(c == ')') {
+                --bracketsDifference;
+                available = {'+', '-', '*', '/', ')', 0};
+            }
+            began = isdigit(c);
+            if(bracketsDifference < 0 && counter != expr.size()) return 0;
         }
-        bool verdict = 1;
-        for(int i=0; i<subExpressions.getSize(); i++) {
-            verdict &= Calculator(subExpressions[i]).isCorrect();
-        }
-        return verdict;
-        // we forget about -...
+        return (bracketsDifference == -1);
+    //     Stack<char> subExpressions(0);
+    //     Stack<char> symbols{1};
+    //     int bracketsDifference{}; // difference between amount of ( and amount of )
+    //     // We have a correct expression iff:
+    //     // 1) bracketsDifference >= 0 everywhere;
+    //     // 2) bracketsDifference == 0 in the end;
+    //     // 3) string ended on a number;
+    //     // 4) string is composed only of numbers, +, -, *, /, (, );
+    //     // 5) we don't have 2 numbers or 2 symbols in neighbourhood;
+    //     // 6) there aren't 1(2+3) and similar things;
+    //     // 7) every subexpression is correct.
+    //     // Also, spaces are ignored.
+    //     char symbol;
+    //     string helper;
+    //     for(int i=0; i<m_expression.size(); ++i){
+    //         if(m_expression[i] == '('){
+    //             do {
+    //                 if(m_expression[i]=='(') ++bracketsDifference;
+    //                 if(m_expression[i]==')') --bracketsDifference;
+    //                 helper += m_expression[i];
+    //                 i++;
+    //             } while(i<m_expression.size() && bracketsDifference);
+    //             if(bracketsDifference) return 0;
+    //             subExpressions << helper;
+    //             helper = "";
+    //             i--;
+    //             continue;
+    //         }
+    //         if(!(isdigit(char(m_expression[i])))) { //||m_expression[i]=='+'||m_expression[i]=='-'||m_expression[i]=='*'||m_expression[i]=='/'
+    //             return 0;
+    //         }
+    //         // m_expression[i] is a digit
+    //         while(isdigit(char(m_expression[i])) && i<m_expression.size()){
+    //         //    helper += m_expression[i];
+    //             i++;
+    //         }
+    //         //subExpressions << helper;
+    //         //helper = "";
+    //         if(i==m_expression.size()) break;
+    //         if(!(m_expression[i]=='+'||m_expression[i]=='-'||m_expression[i]=='*'||m_expression[i]=='/')){
+    //             return 0;
+    //         }
+    //     }
+    //     bool verdict = 1;
+    //     for(int i=0; i<subExpressions.getSize(); i++) {
+    //         verdict &= Calculator(subExpressions[i]).isCorrect();
+    //     }
+    //    // return verdict;
+    //    // we forget about -...
+    //     return 0;
     }
+
+    // bool isCorrect() {
+    //     if(m_expression == "") return 0;
+    //     Stack<string> subExpressions(0);
+    //     Stack<char> symbols{1};
+    //     int bracketsDifference{}; // difference between amount of ( and amount of )
+    //     // We have a correct expression iff:
+    //     // 1) bracketsDifference >= 0 everywhere;
+    //     // 2) bracketsDifference == 0 in the end;
+    //     // 3) string ended on a number;
+    //     // 4) string is composed only of numbers, +, -, *, /, (, );
+    //     // 5) we don't have 2 numbers or 2 symbols in neighbourhood;
+    //     // 6) there aren't 1(2+3) and similar things;
+    //     // 7) every subexpression is correct.
+    //     // Also, spaces are ignored.
+    //     char symbol;
+    //     string helper;
+    //     for(int i=0; i<m_expression.size(); ++i){
+    //         if(m_expression[i] == '('){
+    //             do {
+    //                 if(m_expression[i]=='(') ++bracketsDifference;
+    //                 if(m_expression[i]==')') --bracketsDifference;
+    //                 helper += m_expression[i];
+    //                 i++;
+    //             } while(i<m_expression.size() && bracketsDifference);
+    //             if(bracketsDifference) return 0;
+    //             subExpressions << helper;
+    //             helper = "";
+    //             i--;
+    //             continue;
+    //         }
+    //         if(!(isdigit(char(m_expression[i])))) { //||m_expression[i]=='+'||m_expression[i]=='-'||m_expression[i]=='*'||m_expression[i]=='/'
+    //             return 0;
+    //         }
+    //         // m_expression[i] is a digit
+    //         while(isdigit(char(m_expression[i])) && i<m_expression.size()){
+    //         //    helper += m_expression[i];
+    //             i++;
+    //         }
+    //         //subExpressions << helper;
+    //         //helper = "";
+    //         if(i==m_expression.size()) break;
+    //         if(!(m_expression[i]=='+'||m_expression[i]=='-'||m_expression[i]=='*'||m_expression[i]=='/')){
+    //             return 0;
+    //         }
+    //     }
+    //     bool verdict = 1;
+    //     for(int i=0; i<subExpressions.getSize(); i++) {
+    //         verdict &= Calculator(subExpressions[i]).isCorrect();
+    //     }
+    //     return verdict;
+    //     // we forget about -...
+    // }
 
     // Evaluate method. It is unfinished.
     int evaluate() {
@@ -182,7 +279,17 @@ void test(); // Function for running unit-tests.
 
 
 int main() {
-    test();
+    // cerr << Calculator{"1+2*3"}.isCorrect() << '\n';
+    Calculator c{"1+2*3"};
+    bool b = c.isCorrect();
+    cout << b << '\n';
+    // try {
+    //     bool b = c.isCorrect();
+    //     cout << b;
+    // } catch(...) {
+    //     cout << "Error!\n";
+    // }
+    // test();
     return 0;
 }
 
