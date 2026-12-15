@@ -3,14 +3,15 @@
 #include <string>
 #include <cctype>
 #include <vector>
+#include <sstream>
 
 using namespace std;
 
 template<typename T>
-class Stack{
+class Stack {
 public:
     // Constructors:
-    Stack(int num){
+    Stack(int num) {
         // WARNING: pushing and other methods work with the end of stack;
         // so there might be uninitialized values in the beginning.
         if(num < 0) throw bad_alloc{};
@@ -26,7 +27,8 @@ public:
     }
 
     // Operators:
-    Stack& operator<<(T element) {
+    // May be it would be better to make << and >> bool and take Stack& and element as inputs?
+    Stack& operator<<(T element) { // push
         if(m_capacity < m_size + 1){
             int newCapacity = m_capacity * 2;
             realloc(*this, newCapacity);
@@ -35,7 +37,7 @@ public:
         ++m_size;
         return *this;
     }
-    Stack& operator>>(T& variable) {
+    Stack& operator>>(T& variable) { // pop
         if(m_size == 0){
             throw domain_error{"Expelling of an element can't happen."};
         }
@@ -103,7 +105,7 @@ private:
     }
 };
 
-class Calculator{
+class Calculator {
 public:
     // Constructors:
     Calculator(string expression): m_expression{expression} {}
@@ -123,9 +125,9 @@ public:
         // And range for the expression; return 0 iff bracketsDifference != 0 or there is inavailable character.
         // '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '-', '*', '/', '(', ')', total - 16
         int bracketsDifference{-1}; // difference between amount of '(' and amount of ')'
-        // we want to modify available so vector is more convenient than array here
+        // We want to modify available so vector is more convenient than array here.
         // vector<char> available = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '-', '*', '/', '(', ')', 0};
-        vector<char> available = {'(', 0}; // see string expr
+        vector<char> available = {'(', 0};   // see string expr
         bool began{};
         string expr = "(" + m_expression + ")";   // so we will carefully decide
         // ( ( ) ) ( )
@@ -133,7 +135,7 @@ public:
         int counter{};
         for(char c : expr) {
             ++counter;
-            for(int i=0; available[i]; ++i) {
+            for(int i = 0; available[i]; ++i) {
                 if(c == available[i]) goto exit;
             }
             return 0;
@@ -267,8 +269,100 @@ public:
 
     // Evaluate method. It is unfinished.
     int evaluate() {
-        if(this->isCorrect()) throw "Incorrect expression";
+        if(!(this->isCorrect())) throw "Incorrect expression";
         // We will use a recursion as in isCorrect()?
+/*
+    Plan:
+    1) parse m_expression into values without brackets, making Stack superNumbers;
+    2) if there are smth that was a bracket (collect this info in vector<bool>), evaluate() it (recursion);
+    3) also make Stack<char> of operations between superNumbers;
+    4) final evaluation shouldn't be difficult...
+*/
+        Stack<int> superNumbers{0};
+        Stack<char> symbols{0};
+        stringstream expr(m_expression);
+        int n{};
+        char c{};
+        while(1) {
+            if(isdigit(expr.peek())) {
+                expr >> n;
+                superNumbers << n;
+            }
+            else {
+                if(expr >> c) {
+                    if(c == '+' || c == '-' || c == '*' || c == '/') {
+                        symbols << c;
+                        continue;
+                    }
+                    // c is '(' or ')'
+                    // In a correct expression, we find ( first.
+                    string subExpr;
+                    int bracketDifference{1};
+                    expr >> c;
+                    while(bracketDifference != 0) {
+                        subExpr += c;
+                        expr >> c;
+                        bracketDifference += (c == '(') - (c == ')');
+                    }
+                    superNumbers << Calculator{subExpr}.evaluate();
+                }
+                else {
+                    break;
+                }
+            }
+        }
+        vector<int> vnumbers;
+        vector<char> vsymbols;
+        while(superNumbers.getSize()) {
+            superNumbers >> n;
+            vnumbers.push_back(n);
+        }
+        while(symbols.getSize()) {
+            symbols >> c;
+            vsymbols.push_back(c);
+        }
+        for(int i=0; i<vnumbers.size()/2; ++i) {
+            swap(vnumbers[i], vnumbers[vnumbers.size()-1-i]);
+        }
+        for(int i=0; i<vsymbols.size()/2; ++i) {
+            swap(vsymbols[i], vsymbols[vsymbols.size()-1-i]);
+        }
+        // vsymbols.size() == vnumbers.size()-1
+        for(int i=0; i<vsymbols.size(); ++i) {
+            if(vsymbols[i] = '*') {
+                for(int j=i; j<vsymbols.size()-1; j++) {
+                    vsymbols[j] = vsymbols[j+1];
+                }
+                vsymbols.pop_back();
+                vnumbers[i] = vnumbers[i] * vnumbers[i+1];
+                for(int j=i+1; j<vnumbers.size()-1; j++) {
+                    vnumbers[j] = vnumbers[j+1];
+                }
+                vnumbers.pop_back();
+                --i;
+            }
+            if(vsymbols[i] = '/') {
+                for(int j=i; j<vsymbols.size()-1; j++) {
+                    vsymbols[j] = vsymbols[j+1];
+                }
+                vsymbols.pop_back();
+                vnumbers[i] = vnumbers[i] / vnumbers[i+1];
+                for(int j = i + 1; j < vnumbers.size() - 1; j++) {
+                    vnumbers[j] = vnumbers[j+1];
+                }
+                vnumbers.pop_back();
+                --i;
+            }
+        }
+        int eval = vnumbers[0];
+        for(int i = 0; i < vsymbols.size(); ++i) {
+            if(vsymbols[i] = '+') {
+                eval += vnumbers[i + 1];
+            }
+            else {
+                eval -= vnumbers[i + 1];
+            }
+        }
         return 0;
     }
 private:
@@ -277,19 +371,31 @@ private:
 
 void test(); // Function for running unit-tests.
 
-
 int main() {
+    cout << "\nPlease, write an expression.\n";
+    string expression;
+    cin >> expression;
+    Calculator calc;
+    calc.obtainExpression(expression);
+    if(calc.isCorrect()) {
+        cout << "Congratulations! This is correct expression!\nIts value is ";
+        int eval = calc.evaluate();
+        cout << eval << "\n\n";
+    } else {
+        cout << "Oh no! We think this expression is incorrect!\n";
+    }
+    // make a 10 seconds waiting here?
+    test();
     // cerr << Calculator{"1+2*3"}.isCorrect() << '\n';
-    Calculator c{"1+2*3"};
-    bool b = c.isCorrect();
-    cout << b << '\n';
+    // Calculator c{"1+2*3"};
+    // bool b = c.isCorrect();
+    // cout << b << '\n';
     // try {
     //     bool b = c.isCorrect();
     //     cout << b;
     // } catch(...) {
     //     cout << "Error!\n";
     // }
-    // test();
     return 0;
 }
 
@@ -306,6 +412,8 @@ void StackLess_WhenUsingWithLongLong_ReturnsFalse();
 void StackTaker_WhenTakingTheNeg1Element_ThrowOutOfRange();
 void StackTaker_WhenTakingThe0thElementAndItExists_TakesIt();
 void CalculatorIsCorrect_WhenExpressionIsTwoPlusThree_ReturnsTrue();
+void CalculatorIsCorrect_WhenExpressionIsMinus3Times1PlusLeft2Minus9RightDivideLeft5Divide9Right_ReturnsTrue();
+void CalculatorIsCorrect_WhenExpressionContainsStarAndMinusNear_ReturnsFalse();
 
 void test(){
     Stack_WhenSizeIs3_Succeed();
@@ -320,6 +428,8 @@ void test(){
     StackTaker_WhenTakingTheNeg1Element_ThrowOutOfRange();
     StackTaker_WhenTakingThe0thElementAndItExists_TakesIt();
     CalculatorIsCorrect_WhenExpressionIsTwoPlusThree_ReturnsTrue();
+    CalculatorIsCorrect_WhenExpressionIsMinus3Times1PlusLeft2Minus9RightDivideLeft5Divide9Right_ReturnsTrue();
+    CalculatorIsCorrect_WhenExpressionContainsStarAndMinusNear_ReturnsFalse();
     return;
 }
 
@@ -454,4 +564,14 @@ void CalculatorIsCorrect_WhenExpressionIsTwoPlusThree_ReturnsTrue(){
     Calculator calc{"2+3"};
     if(calc.isCorrect()) cout << "CalculatorIsCorrect_WhenExpressionIsTwoPlusThree_ReturnsTrue: PASS.\n";
     else cout << "CalculatorIsCorrect_WhenExpressionIsTwoPlusThree_ReturnsTrue: FAIL.\n";
+}
+void CalculatorIsCorrect_WhenExpressionIsMinus3Times1PlusLeft2Minus9RightDivideLeft5Divide9Right_ReturnsTrue(){
+    Calculator calc{"-3*1+(2-9)/(5/8)"};
+    if(calc.isCorrect()) cout << "CalculatorIsCorrect_WhenExpressionIsMinus3Times1PlusLeft2Minus9RightDivideLeft5Divide9Right_ReturnsTrue: PASS.\n";
+    else cout << "CalculatorIsCorrect_WhenExpressionIsMinus3Times1PlusLeft2Minus9RightDivideLeft5Divide9Right_ReturnsTrue: FAIL.\n";
+}
+void CalculatorIsCorrect_WhenExpressionContainsStarAndMinusNear_ReturnsFalse(){
+    Calculator calc{"0/0+0-(0*-0)"};
+    if(!calc.isCorrect()) cout << "CalculatorIsCorrect_WhenExpressionContainsStarAndMinusNear_ReturnsFalse: PASS.\n";
+    else cout << "CalculatorIsCorrect_WhenExpressionContainsStarAndMinusNear_ReturnsFalse: FAIL.\n";
 }
