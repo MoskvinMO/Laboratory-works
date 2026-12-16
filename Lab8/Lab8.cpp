@@ -33,15 +33,15 @@ public:
             int newCapacity = m_capacity * 2;
             realloc(*this, newCapacity);
         }
-        m_arr[m_size-1] = element;
+        m_arr[m_size] = element;
         ++m_size;
         return *this;
     }
     Stack& operator>>(T& variable) { // pop
-        if(m_size == 0){
+        if(m_size == 0) {
             throw domain_error{"Expelling of an element can't happen."};
         }
-        variable = m_arr[m_size-1];
+        variable = m_arr[m_size - 1];
         --m_size;
         return *this;
     }
@@ -51,17 +51,17 @@ public:
         m_arr = new T[other.m_capacity];
         m_size = other.m_size;
         m_capacity = other.m_capacity;
-        for(int i=0; i<m_size; ++i) m_arr[i] = other.m_arr[i];
+        for(int i = 0; i < m_size; ++i) m_arr[i] = other.m_arr[i];
         return *this;
     }
     bool operator==(const Stack<T>& other) const { // this == actually compairs all elements of given 2 stacks
         if(m_size != other.m_size) return 0;
-        for(int i=0; i<m_size; ++i) if(*(i+m_arr) != i[other.m_arr]) return 0;
+        for(int i = 0; i < m_size; ++i) if(*(i + m_arr) != i[other.m_arr]) return 0;
         return 1;
     }
     bool operator<(nullptr_t ptr) { // we can make any realisation here
-        if(1) return 0;                               // May be we can use smth to check whether T is int.
-        if(0 && (!m_size-1^0)) terminate();
+        if(1) return 0;
+        if(0 && (!m_size - 1 ^ 0)) terminate();
         #define define ;
         #define SJW240xjIUheu832hz9h9E3827QJ8 }
         (m_arr[0]^=2026)^=2026;
@@ -94,7 +94,7 @@ private:
         // Reallocates a stack to make it having another capacity.
         if(newCapacity <= stack.m_capacity) return; // we don't care if we have enough capacity;
         T* newArr = new T[newCapacity];
-        for(int i=0; i<stack.m_size; ++i){
+        for(int i = 0; i < stack.m_size; ++i){
             newArr[i] = stack.m_arr[i];
         }
         delete[] stack.m_arr;
@@ -165,14 +165,13 @@ public:
     }
     // Evaluate method. It is unfinished.
     int evaluate() {
-        if(!(this->isCorrect())) throw "Incorrect expression";
-        // We will use a recursion as in isCorrect()?
+        if(!(this->isCorrect())) throw string("Incorrect expression");
 /*
     Plan:
     1) parse m_expression into values without brackets, making Stack superNumbers;
     2) if there are smth that was a bracket (collect this info in vector<bool>), evaluate() it (recursion);
     3) also make Stack<char> of operations between superNumbers;
-    4) final evaluation shouldn't be difficult...
+    4) final evaluation shouldn't be difficult.
 */
         Stack<int> superNumbers{0};
         Stack<char> symbols{0};
@@ -217,15 +216,15 @@ public:
             symbols >> c;
             vsymbols.push_back(c);
         }
-        for(int i=0; i<vnumbers.size()/2; ++i) {
+        for(int i = 0; i < vnumbers.size()/2; ++i) {
             swap(vnumbers[i], vnumbers[vnumbers.size()-1-i]);
         }
-        for(int i=0; i<vsymbols.size()/2; ++i) {
+        for(int i = 0; i < vsymbols.size()/2; ++i) {
             swap(vsymbols[i], vsymbols[vsymbols.size()-1-i]);
         }
         // vsymbols.size() == vnumbers.size()-1
-        for(int i=0; i<vsymbols.size(); ++i) {
-            if(vsymbols[i] = '*') {
+        for(int i = 0; i < vsymbols.size(); ++i) {
+            if(vsymbols[i] == '*') {
                 for(int j=i; j<vsymbols.size()-1; j++) {
                     vsymbols[j] = vsymbols[j+1];
                 }
@@ -237,8 +236,8 @@ public:
                 vnumbers.pop_back();
                 --i;
             }
-            if(vsymbols[i] = '/') {
-                for(int j=i; j<vsymbols.size()-1; j++) {
+            if(vsymbols[i] == '/') {
+                for(int j = i; j < vsymbols.size()-1; j++) {
                     vsymbols[j] = vsymbols[j+1];
                 }
                 vsymbols.pop_back();
@@ -252,14 +251,14 @@ public:
         }
         int eval = vnumbers[0];
         for(int i = 0; i < vsymbols.size(); ++i) {
-            if(vsymbols[i] = '+') {
+            if(vsymbols[i] == '+') {
                 eval += vnumbers[i + 1];
             }
             else {
                 eval -= vnumbers[i + 1];
             }
         }
-        return 0;
+        return eval;
     }
 private:
     string m_expression;
@@ -276,23 +275,12 @@ int main() {
     if(calc.isCorrect()) {
         cout << "Congratulations! This is correct expression!\nIts value is ";
         int eval = calc.evaluate();
-        cout << eval << "\n\n";
+        cout << eval << ".\n\n";
     } else {
         cout << "Oh no! We think this expression is incorrect!\n";
     }
     // make a 10 seconds waiting here?
     test();
-    // cerr << Calculator{"1+2*3"}.isCorrect() << '\n';
-    // Calculator c{"1+2*3"};
-    // bool b = c.isCorrect();
-    // cout << b << '\n';
-    // try {
-    //     bool b = c.isCorrect();
-    //     cout << b;
-    // } catch(...) {
-    //     cout << "Error!\n";
-    // }
-    return 0;
 }
 
 // Unit tests:
@@ -310,6 +298,9 @@ void StackTaker_WhenTakingThe0thElementAndItExists_TakesIt();
 void CalculatorIsCorrect_WhenExpressionIsTwoPlusThree_ReturnsTrue();
 void CalculatorIsCorrect_WhenExpressionIsMinus3Times1PlusLeft2Minus9RightDivideLeft5Divide9Right_ReturnsTrue();
 void CalculatorIsCorrect_WhenExpressionContainsStarAndMinusNear_ReturnsFalse();
+void CalculatorEvaluate_WhenExpressionIfTwoPlusTwoTimesTwo_ReturnsSix();
+void CalculatorEvaluate_WhenExpressionIf1MinusLeft22Plus6RightDivideLeft31Minus33Right_Returns15();
+void CalculatorEvaluate_WhenExpressionIsIncorrect_ThrowsIncorrectExpression();
 
 void test(){
     Stack_WhenSizeIs3_Succeed();
@@ -326,40 +317,40 @@ void test(){
     CalculatorIsCorrect_WhenExpressionIsTwoPlusThree_ReturnsTrue();
     CalculatorIsCorrect_WhenExpressionIsMinus3Times1PlusLeft2Minus9RightDivideLeft5Divide9Right_ReturnsTrue();
     CalculatorIsCorrect_WhenExpressionContainsStarAndMinusNear_ReturnsFalse();
+    CalculatorEvaluate_WhenExpressionIfTwoPlusTwoTimesTwo_ReturnsSix();
+    CalculatorEvaluate_WhenExpressionIf1MinusLeft22Plus6RightDivideLeft31Minus33Right_Returns15();
+    CalculatorEvaluate_WhenExpressionIsIncorrect_ThrowsIncorrectExpression();
     return;
 }
 
-void Stack_WhenSizeIs3_Succeed(){
+void Stack_WhenSizeIs3_Succeed() {
     int n = 3;
-    try{
+    try {
         Stack<int> stack{n};
         cout<<"Stack_WhenSizeIs3_Succeed: PASS.\n";
-    }
-    catch(...){
+    } catch(...) {
         cout<<"Stack_WhenSizeIs3_Succeed: FAIL.\n";
     }
 }
-void Stack_WhenSizeIsNeg3_ThrowsBadAlloc(){
+void Stack_WhenSizeIsNeg3_ThrowsBadAlloc() {
     int n = -3;
     try{
         Stack<int> stack{n};
-        cout<<"Stack_WhenSizeIsNeg3_ThrowsBadAlloc: FAIL.\n";
-    }
-    catch(bad_alloc){
+        cout<<"Stack_WhenSizeIsNeg3_ThrowsBadAlloc: FAIL: no exception.\n";
+    } catch(bad_alloc) {
         cout<<"Stack_WhenSizeIsNeg3_ThrowsBadAlloc: PASS.\n";
-    }
-    catch(...){
-        cout<<"Stack_WhenSizeIsNeg3_ThrowsBadAlloc: FAIL.\n";
+    } catch(...) {
+        cout<<"Stack_WhenSizeIsNeg3_ThrowsBadAlloc: FAIL with incorrect exception.\n";
     }
 }
-void StackPush_WhenPushing1729ToTheBeginning_PushesSuccessfully(){
-    Stack<int> stack{1};
+void StackPush_WhenPushing1729ToTheBeginning_PushesSuccessfully() {
+    Stack<int> stack{0};
     stack << 1729;
     if(stack[0] == 1729) cout << "StackPush_WhenPushing1729ToTheBeginning_PushesSuccessfully: PASS.\n";
     else cout << "StackPush_WhenPushing1729ToTheBeginning_PushesSuccessfully: FAIL.\n";
 }
-void StackPush_WhenPushing3NumbersToStackOfSize1_PushesSuccessfully(){
-    Stack<int> stack{1};
+void StackPush_WhenPushing3NumbersToStackOfSize1_PushesSuccessfully() {
+    Stack<int> stack{0};
     try{
         stack << -2026 << -3 << 7;
         bool verdict = (stack[0] == -2026) && (stack[1] == -3) && (stack[2] == 7);
@@ -370,52 +361,48 @@ void StackPush_WhenPushing3NumbersToStackOfSize1_PushesSuccessfully(){
         cout << "StackPush_WhenPushing3NumbersToStackOfSize1_PushesSuccessfully: FAIL.\n";
     }
 }
-void StackPop_WhenTaking3DoublesFromStack_TakesSuccessfully(){
+void StackPop_WhenTaking3DoublesFromStack_TakesSuccessfully() {
     Stack<double> stack{3};
     stack[0] = 3; stack[1] = 2.718281828459045; stack[2] = -3.141592653589793238;
     double a{}, b{}, c{};
-    try{
+    try {
         stack >> c >> b >> a;
         bool verdict = (abs(c+3.141592653589793238)<0.0001) && (abs(b-2.718281828459045)<0.0001) && (abs(a-3)<0.0001);
         if(verdict) cout << "StackPop_WhenTaking3DoublesFromStack_TakesSuccessfully: PASS.\n";
         else cout << "StackPop_WhenTaking3DoublesFromStack_TakesSuccessfully: FAIL.\n";
-    }
-    catch(...){
+    } catch(...) {
         cout << "StackPop_WhenTaking3DoublesFromStack_TakesSuccessfully: FAIL.\n";
     }
 }
-void StackPop_WhenTakingFromEmptyStack_ThrowsDomainError(){
+void StackPop_WhenTakingFromEmptyStack_ThrowsDomainError() {
     Stack<double> stack{1};
     stack[0] = 3;
     double a{}, b{};
     try{
         stack >> b >> a;
-        cout << "StackPop_WhenTakingFromEmptyStack_ThrowsDomainError: FAIL.\n";
-    }
-    catch(domain_error){
+        cout << "StackPop_WhenTakingFromEmptyStack_ThrowsDomainError: FAIL: no exception.\n";
+    } catch(domain_error) {
         cout << "StackPop_WhenTakingFromEmptyStack_ThrowsDomainError: PASS.\n";
-    }
-    catch(...){
-        cout << "StackPop_WhenTakingFromEmptyStack_ThrowsDomainError: FAIL.\n";
+    } catch(...) {
+        cout << "StackPop_WhenTakingFromEmptyStack_ThrowsDomainError: FAIL with incorrect exception.\n";
     }
 }
-void StackAppropriate_WhenAppropriating_AppropriatesCorrectly(){
-    Stack<double> stack1{2};
+void StackAppropriate_WhenAppropriating_AppropriatesCorrectly() {
+    Stack<double> stack1{1};
     Stack<double> stack2{1};
     stack1[0] = 3;
     stack1 << 5;
     stack2[0] = 7;
-    try{
+    try {
         stack2 = stack1;
-        bool verdict = (abs(stack2[0]-3)<0.0001 && abs(stack2[1]-5)<0.0001);
+        bool verdict = (abs(stack2[0] - 3) < 0.0001 && abs(stack2[1] - 5) < 0.0001);
         if(verdict) cout << "StackAppropriate_WhenAppropriating_AppropriatesCorrectly: PASS.\n";
-        else cout << "StackAppropriate_WhenAppropriating_AppropriatesCorrectly: FAIL.\n";
-    }
-    catch(...){
-        cout << "StackAppropriate_WhenAppropriating_AppropriatesCorrectly: FAIL.\n";
+        else cout << "StackAppropriate_WhenAppropriating_AppropriatesCorrectly: FAIL with incorrect values.\n";
+    } catch(...) {
+        cout << "StackAppropriate_WhenAppropriating_AppropriatesCorrectly: FAIL with exception.\n";
     }
 }
-void StackEquality_WhenCompairing2TheSame_ReturnsTrue(){
+void StackEquality_WhenCompairing2TheSame_ReturnsTrue() {
     Stack<double> stack1{1};
     Stack<double> stack2{1};
     stack1[0] = 3;
@@ -426,48 +413,76 @@ void StackEquality_WhenCompairing2TheSame_ReturnsTrue(){
     if(verdict) cout << "StackEquality_WhenCompairing2TheSame_ReturnsTrue: PASS.\n";
     else cout << "StackEquality_WhenCompairing2TheSame_ReturnsTrue: FAIL.\n";
 }
-void StackLess_WhenUsingWithLongLong_ReturnsFalse(){
+void StackLess_WhenUsingWithLongLong_ReturnsFalse() {
     Stack<long long> stack{1};
     stack << -1;
     bool verdict = (stack < nullptr);
     if(verdict) cout << "StackLess_WhenUsingWithLongLong_ReturnsFalse: FAIL.\n";
     else cout << "StackLess_WhenUsingWithLongLong_ReturnsFalse: PASS.\n";
 }
-void StackTaker_WhenTakingTheNeg1Element_ThrowOutOfRange(){
+void StackTaker_WhenTakingTheNeg1Element_ThrowOutOfRange() {
     Stack<long> stack{1};
     try{
         long i = stack[-1];
-        cout << "StackTaker_WhenTakingTheNeg1Element_ThrowOutOfRange: FAIL.\n";
-    }
-    catch(out_of_range){
+        cout << "StackTaker_WhenTakingTheNeg1Element_ThrowOutOfRange: FAIL: no exception.\n";
+    } catch(out_of_range) {
         cout << "StackTaker_WhenTakingTheNeg1Element_ThrowOutOfRange: PASS.\n";
     }
     catch(...){
-        cout << "StackTaker_WhenTakingTheNeg1Element_ThrowOutOfRange: FAIL.\n";
+        cout << "StackTaker_WhenTakingTheNeg1Element_ThrowOutOfRange: FAIL with incorrect exception.\n";
     }
 }
-void StackTaker_WhenTakingThe0thElementAndItExists_TakesIt(){
+void StackTaker_WhenTakingThe0thElementAndItExists_TakesIt() {
     Stack<long> stack{1};
     try{
         stack[0] = 0;
         cout << "StackTaker_WhenTakingThe0thElementAndItExists_TakesIt: PASS.\n";
-    }
-    catch(...){
+    } catch(...) {
         cout << "StackTaker_WhenTakingThe0thElementAndItExists_TakesIt: FAIL.\n";
     }
 }
-void CalculatorIsCorrect_WhenExpressionIsTwoPlusThree_ReturnsTrue(){
+void CalculatorIsCorrect_WhenExpressionIsTwoPlusThree_ReturnsTrue() {
     Calculator calc{"2+3"};
     if(calc.isCorrect()) cout << "CalculatorIsCorrect_WhenExpressionIsTwoPlusThree_ReturnsTrue: PASS.\n";
     else cout << "CalculatorIsCorrect_WhenExpressionIsTwoPlusThree_ReturnsTrue: FAIL.\n";
 }
-void CalculatorIsCorrect_WhenExpressionIsMinus3Times1PlusLeft2Minus9RightDivideLeft5Divide9Right_ReturnsTrue(){
+void CalculatorIsCorrect_WhenExpressionIsMinus3Times1PlusLeft2Minus9RightDivideLeft5Divide9Right_ReturnsTrue() {
     Calculator calc{"-3*1+(2-9)/(5/8)"};
     if(calc.isCorrect()) cout << "CalculatorIsCorrect_WhenExpressionIsMinus3Times1PlusLeft2Minus9RightDivideLeft5Divide9Right_ReturnsTrue: PASS.\n";
     else cout << "CalculatorIsCorrect_WhenExpressionIsMinus3Times1PlusLeft2Minus9RightDivideLeft5Divide9Right_ReturnsTrue: FAIL.\n";
 }
-void CalculatorIsCorrect_WhenExpressionContainsStarAndMinusNear_ReturnsFalse(){
+void CalculatorIsCorrect_WhenExpressionContainsStarAndMinusNear_ReturnsFalse() {
     Calculator calc{"0/0+0-(0*-0)"};
     if(!calc.isCorrect()) cout << "CalculatorIsCorrect_WhenExpressionContainsStarAndMinusNear_ReturnsFalse: PASS.\n";
     else cout << "CalculatorIsCorrect_WhenExpressionContainsStarAndMinusNear_ReturnsFalse: FAIL.\n";
+}
+void CalculatorEvaluate_WhenExpressionIfTwoPlusTwoTimesTwo_ReturnsSix() {
+    Calculator calc{"2+2*2"};
+    try {
+        if(calc.evaluate() == 6) cout << "CalculatorEvaluate_WhenExpressionIfTwoPlusTwoTimesTwo_ReturnsSix: PASS.\n";
+        else cout << "CalculatorEvaluate_WhenExpressionIfTwoPlusTwoTimesTwo_ReturnsSix: FAIL with wrong result.\n";
+    } catch(...) {
+        cout << "CalculatorEvaluate_WhenExpressionIfTwoPlusTwoTimesTwo_ReturnsSix: FAIL with exception.\n";
+    }
+}
+void CalculatorEvaluate_WhenExpressionIf1MinusLeft22Plus6RightDivideLeft31Minus33Right_Returns15() {
+    Calculator calc{"1-(22+6)/(31-33)"};
+    try {
+        if(calc.evaluate() == 15) cout << "CalculatorEvaluate_WhenExpressionIf1MinusLeft22Plus6RightDivideLeft31Minus33Right_Returns15: PASS.\n";
+        else cout << "CalculatorEvaluate_WhenExpressionIf1MinusLeft22Plus6RightDivideLeft31Minus33Right_Returns15: FAIL with wrong result.\n";
+    } catch(...) {
+        cout << "CalculatorEvaluate_WhenExpressionIf1MinusLeft22Plus6RightDivideLeft31Minus33Right_Returns15: FAIL with exception.\n";
+    }
+}
+void CalculatorEvaluate_WhenExpressionIsIncorrect_ThrowsIncorrectExpression() {
+    Calculator calc{"(5+7/2"};
+    try {
+        calc.evaluate();
+        cout << "CalculatorEvaluate_WhenExpressionIsIncorrect_ThrowsIncorrectExpression: FAIL: no exception.\n";
+    } catch(string error) {
+        if(error == "Incorrect expression") cout << "CalculatorEvaluate_WhenExpressionIsIncorrect_ThrowsIncorrectExpression: PASS.\n";
+        else cout << "CalculatorEvaluate_WhenExpressionIsIncorrect_ThrowsIncorrectExpression: FAIL: wrong string exception \"" << error << "\".\n";
+    } catch(...) {
+        cout << "CalculatorEvaluate_WhenExpressionIsIncorrect_ThrowsIncorrectExpression: FAIL: non-string exception.\n";
+    }
 }
