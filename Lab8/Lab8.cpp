@@ -4,6 +4,8 @@
 #include <cctype>
 #include <vector>
 #include <sstream>
+#include <thread>
+#include <chrono>
 
 using namespace std;
 
@@ -279,7 +281,34 @@ int main() {
     } else {
         cout << "Oh no! We think this expression is incorrect!\n";
     }
-    // make a 10 seconds waiting here?
+    /*
+        The following code gives user time to read messages.
+        It looks wonderful when is seen in console/terminal.
+        It is based on properties of char(8).
+        Might not working on some platforms. Expected to see a ticking timer for 10 second.
+        We should say that it only looks so for a human; computers will see just some bytes withou dinamicity.
+    */
+    cout << "Tests will run in: 10.";
+    this_thread::sleep_for(chrono::seconds(1));
+    cout << "\b\b\b\b 9. \b";
+    this_thread::sleep_for(chrono::seconds(1));
+    cout << "\b\b8.";
+    this_thread::sleep_for(chrono::seconds(1));
+    cout << "\b\b7.";
+    this_thread::sleep_for(chrono::seconds(1));
+    cout << "\b\b6.";
+    this_thread::sleep_for(chrono::seconds(1));
+    cout << "\b\b5.";
+    this_thread::sleep_for(chrono::seconds(1));
+    cout << "\b\b4.";
+    this_thread::sleep_for(chrono::seconds(1));
+    cout << "\b\b3.";
+    this_thread::sleep_for(chrono::seconds(1));
+    cout << "\b\b2.";
+    this_thread::sleep_for(chrono::seconds(1));
+    cout << "\b\b1.";
+    this_thread::sleep_for(chrono::seconds(1));
+    cout << "\b\bnow.\n\n";
     test();
 }
 
